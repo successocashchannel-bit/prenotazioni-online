@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Prenotazioni Online</title>
+
+  <!-- FullCalendar -->
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.js"></script>
+
+  <!-- Google API -->
+  <script src="https://apis.google.com/js/api.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+    }
+    #calendar {
+      max-width: 900px;
+      margin: auto;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>Prenota il tuo appuntamento</h2>
+<div id="calendar"></div>
+
+<script>
+  // ====== TUOI DATI ======
+  const CLIENT_ID = '68650626111-hcebrevnk95v9micab7guc7qla177vek.apps.googleusercontent.com';
+  const API_KEY = 'AIzaSyAseLIpH2WzjM1SkOb2DNH1GitlS40GZhA';
+  const CALENDAR_ID = 'successocashchannel@gmail.com';
+  const SCOPES = 'https://www.googleapis.com/auth/calendar';
+
+  // ====== GOOGLE AUTH ======
+  function initClient() {
+    gapi.client.init({
+      apiKey: API_KEY,
+      clientId: CLIENT_ID,
+      discoveryDocs: ['https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest'],
+      scope: SCOPES
+    }).then(() => {
+      return gapi.auth2.getAuthInstance().signIn();
+    }).then(() => {
+      console.log('Autorizzazione Google completata');
+    }).catch(err => {
+      console.error('Errore Google Auth', err);
+    });
+  }
+
+  gapi.load('client:auth2', initClient);
+
+  function creaEvento(titolo, start, end) {
+    const evento = {
+      summary: titolo,
+      start: { dateTime: start },
+      end: { dateTime: end }
+    };
+
+    gapi.client.calendar.events.insert({
+      calendarId: CALENDAR_ID,
+      resource: evento
+    }).then(() => {
+      alert('Appuntamento confermato!');
+    });
+  }
+
+  // ====== FULLCALENDAR ======
+  document.addEventListener('DOMContentLoaded', function () {
+    const calendarEl = document.getElementById('calendar');
+
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+      initialView: 'timeGridWeek',
+      locale: 'it',
+      selectable: true,
+      slotMinTime: '09:00:00',
+      slotMaxTime: '19:00:00',
+
+      select: function(info) {
+        const nome = prompt('Nome cliente:');
+        const servizio = prompt('Servizio:');
+
+        if (nome && servizio) {
+          calendar.addEvent({
+            title: servizio + ' - ' + nome,
+            start: info.start,
+            end: info.end
+          });
+
+          creaEvento(
+            servizio + ' - ' + nome,
+            info.start.toISOString(),
+            info.end.toISOString()
+          );
+        }
+      }
+    });
+
+    calendar.render();
+  });
+</script>
+
+</body>
+</html>
